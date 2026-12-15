@@ -12,7 +12,29 @@ You paste a CV and a job description. The app:
 
 Everything runs on a laptop: no database, no GPU, no paid service.
 
-> All data in this repo (`data/sample_cv.txt`, the names, companies, numbers) is **made up**.
+## Screenshots
+
+These show the author's own CV (Gemini + tf-idf embeddings), run against a public Akamai job posting.
+
+**1. Paste a CV and a job description, or upload a PDF**
+
+![CV and job input](docs/1-cv-and-job.png)
+
+**2. See what the CV proves.** Skills and tools are scored by exact rules; responsibilities are interview topics
+
+![Requirement table](docs/2-gap-table.png)
+
+**3. Check an answer.** Every sentence is matched to a CV line, or flagged
+
+![Answer checker](docs/3-answer-checker.png)
+
+![Per-sentence verdicts](docs/4-sentence-verdicts.png)
+
+The last sentence is flagged on purpose: "a future locale change can't silently break it" is a conclusion the CV
+never states.
+
+> All data files in this repo (`data/sample_cv.txt`, the names, companies, numbers) are **made up**.
+> The screenshots are the only place real CV text appears.
 > Put your own CV in a file called `my_cv.txt`; it is git-ignored.
 
 ---
