@@ -1,0 +1,12 @@
+[
+  {"claim": "At Brightline Labs I made report generation faster by caching database queries, taking it from 40 seconds down to 12.", "label": "supported"},
+  {"claim": "I set up automated tests on every pull request through GitHub Actions.", "label": "supported"},
+  {"claim": "My DocuAsk project cites the page number when it answers from PDF manuals.", "label": "supported"},
+  {"claim": "I improved test coverage from 35% to 78% during my internship.", "label": "supported"},
+  {"claim": "I optimised a Redis cache layer used by 10 million users.", "label": "unsupported"},
+  {"claim": "I presented my project at an international conference.", "label": "unsupported"},
+  {"claim": "I set up Grafana dashboards to monitor the services.", "label": "unsupported"},
+  {"claim": "I evaluated my RAG assistant on 50 test questions.", "label": "contradicted"},
+  {"claim": "I reached a Hit@3 of 70% on my retrieval tests.", "label": "contradicted"},
+  {"claim": "I wrote 100 tests using pytest.", "label": "contradicted"}
+]

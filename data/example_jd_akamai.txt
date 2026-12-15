@@ -1,0 +1,17 @@
+Software Engineer, Engineering Team (Akamai Cloud developer tools)
+
+Our Engineering Team implements tools that let customers integrate with and configure Akamai Cloud products programmatically. We work on the Linode Terraform Provider, CLI, Go SDK, Python SDK and other developer tools, working directly with the open-source community.
+
+You will:
+- Develop tools that are primarily open source and used by customers.
+- Implement the Linode Terraform Provider, Go SDK, Python SDK, Ansible collections and other developer tools.
+- Create new features from scratch, enhance existing features and optimise existing functionality.
+- Contribute to key technical decisions and design choices.
+- Collaborate with QA teams to create regression tests that cover new changes.
+
+To be successful you will:
+- Have 6+ months of relevant experience and a Bachelor's degree in Computer Science or equivalent.
+- Show experience with programming languages such as Python or Go.
+- Have a basic understanding of Terraform and Infrastructure as Code concepts.
+- Have experience working in a remote Agile team through the SDLC.
+- Be detail-oriented with good written and verbal communication skills.

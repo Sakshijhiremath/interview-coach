@@ -1,0 +1,13 @@
+AI Engineer (Backend), Example Labs, Bengaluru
+
+We are looking for a developer who can build AI features on top of reliable backend services.
+
+You will:
+- Build and maintain REST APIs in Python using FastAPI.
+- Design retrieval-augmented generation (RAG) pipelines backed by a vector database.
+- Package services with Docker and deploy them to AWS.
+- Run services on Kubernetes and monitor them.
+- Write automated tests and maintain CI/CD pipelines.
+- Work with SQL databases such as PostgreSQL.
+
+Nice to have: Kafka, prompt engineering, experience evaluating LLM output.

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Coach: answers backed by your CV</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2340; --mute:#667; --line:#e3e6f0; --brand:#4f46e5;
+          --ok:#15803d; --okbg:#dcfce7; --warn:#a16207; --warnbg:#fef9c3; --bad:#b91c1c; --badbg:#fee2e2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:20px 24px; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:4px 0 0; color:#c7cbe6; font-size:14px; }
+  main { max-width:1000px; margin:0 auto; padding:20px; display:grid; gap:18px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  h2 { margin:0 0 10px; font-size:18px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .grid2 { grid-template-columns:1fr; } }
+  textarea { width:100%; min-height:190px; padding:10px; border:1px solid var(--line); border-radius:8px; font:14px/1.4 ui-monospace,Consolas,monospace; resize:vertical; }
+  label { font-weight:600; font-size:14px; display:block; margin-bottom:4px; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:15px; cursor:pointer; }
+  button.ghost { background:#eef0fb; color:var(--ink); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12.5px; font-weight:700; }
+  .strong,.supported { background:var(--okbg); color:var(--ok); }
+  .partial,.unsupported { background:var(--warnbg); color:var(--warn); }
+  .missing,.contradicted { background:var(--badbg); color:var(--bad); }
+  table { width:100%; border-collapse:collapse; font-size:14.5px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .mute { color:var(--mute); font-size:13.5px; }
+  .q { display:block; width:100%; text-align:left; background:#fff; color:var(--ink); border:1px solid var(--line); margin-bottom:8px; }
+  .q.active { border-color:var(--brand); background:#eef0fb; }
+  .claim { border:1px solid var(--line); border-left-width:6px; border-radius:8px; padding:10px 12px; margin:8px 0; }
+  .claim.supported { border-left-color:#16a34a; } .claim.unsupported { border-left-color:#ca8a04; } .claim.contradicted { border-left-color:#dc2626; }
+  .ev { margin:6px 0 0; padding:6px 10px; background:#f3f4fa; border-radius:6px; font-size:13.5px; }
+  pre { white-space:pre-wrap; font:inherit; background:#f3f4fa; padding:12px; border-radius:8px; margin:8px 0; }
+  .hidden { display:none; }
+  .score { font-size:30px; font-weight:800; }
+  #status { font-size:13px; color:#c7cbe6; margin-top:6px; }
+  .err { color:var(--bad); font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Interview Coach</h1>
+  <p>Practise with questions from a real job description. Every statement you make is checked against your CV, so you never rehearse a lie.</p>
+  <div id="status">loading...</div>
+</header>
+<main>
+  <section>
+    <h2>1. Your CV and the job</h2>
+    <div class="grid2">
+      <div><label for="cv">CV text (headings like EXPERIENCE, bullet points)</label><textarea id="cv" placeholder="Paste your CV here"></textarea>
+        <div class="row"><input type="file" id="file" accept=".pdf,.txt"><span class="mute">or upload a PDF or text file</span></div></div>
+      <div><label for="jd">Job description</label><textarea id="jd" placeholder="Paste the job description here"></textarea></div>
+    </div>
+    <div class="row">
+      <button id="analyse">Analyse my CV against this job</button>
+      <button class="ghost" id="sample">Use the sample CV and job</button>
+      <span id="msg" class="err"></span>
+    </div>
+    <p class="mute">Your text stays on this server. If an AI model is configured, phone numbers, emails and links are removed before anything is sent to it.</p>
+  </section>
+
+  <section id="gapsec" class="hidden">
+    <h2>2. How well your CV proves each requirement</h2>
+    <div id="readiness"></div>
+    <table><thead><tr><th>Requirement</th><th>Status</th><th>Why</th><th>CV lines</th></tr></thead><tbody id="gaps"></tbody></table>
+  </section>
+
+  <section id="qsec" class="hidden">
+    <h2>3. Mock interview (weak spots first)</h2>
+    <div class="grid2">
+      <div id="questions"></div>
+      <div>
+        <label for="answer">Your answer</label>
+        <textarea id="answer" placeholder="Pick a question, then type your answer as you would say it."></textarea>
+        <div class="row">
+          <button id="check">Check my answer against my CV</button>
+          <button class="ghost" id="draft">Show what my CV can support</button>
+        </div>
+        <div id="out"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let session = null, questions = [], chosen = null, chunkById = {};
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+async function api(path, options) {
+  const r = await fetch(path, options);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Something went wrong. Check your input.');
+  return data;
+}
+const post = (path, body) => api(path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+
+api('/api/health').then(h => { $('status').textContent = `AI model: ${h.llm === 'none' ? 'none (rule-based mode)' : h.llm}  |  embeddings: ${h.embedder}`; });
+
+$('sample').onclick = async () => { const s = await api('/api/sample'); $('cv').value = s.cv; $('jd').value = s.jd; };
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const form = new FormData(); form.append('file', f);
+  try { $('cv').value = (await api('/api/parse-cv', { method:'POST', body: form })).text; $('msg').textContent = ''; }
+  catch (err) { $('msg').textContent = err.message; }
+};
+
+$('analyse').onclick = async () => {
+  $('msg').textContent = ''; $('analyse').disabled = true;
+  try {
+    const d = await post('/api/session', { cv_text: $('cv').value, jd_text: $('jd').value });
+    session = d.session_id; questions = d.questions; chunkById = Object.fromEntries(d.chunks.map(c => [c.id, c]));
+    const tbody = $('gaps'); tbody.replaceChildren();
+    for (const g of d.gaps) {
+      const tr = el('tr');
+      const nameCell = el('td', '', g.requirement);
+      if (g.category === 'responsibility') nameCell.append(el('div', 'mute', 'responsibility (not scored)'));
+      tr.append(nameCell);
+      const s = el('td'); s.append(el('span', 'badge ' + g.status, g.status)); tr.append(s);
+      tr.append(el('td', 'mute', g.reason));
+      tr.append(el('td', 'mute', g.evidence.join(', ') || '-'));
+      tbody.append(tr);
+    }
+    const rep = await api(`/api/session/${session}/report`);
+    $('readiness').replaceChildren(el('div', 'score', rep.readiness + '% of skills and tools proven'),
+      el('div', 'mute', `Strong: ${rep.counts.strong}   Partial: ${rep.counts.partial}   Missing: ${rep.counts.missing}   (scored on ${rep.scored} skills and tools)`),
+      el('div', 'mute', `${rep.responsibilities} responsibilities below are interview topics, not scored: prepare a real example for each.`));
+    renderQuestions();
+    $('gapsec').classList.remove('hidden'); $('qsec').classList.remove('hidden'); $('out').replaceChildren();
+    $('gapsec').scrollIntoView({ behavior:'smooth' });
+  } catch (err) { $('msg').textContent = err.message; }
+  $('analyse').disabled = false;
+};
+
+function renderQuestions() {
+  const box = $('questions'); box.replaceChildren();
+  for (const q of questions) {
+    const b = el('button', 'q' + (chosen === q.id ? ' active' : ''));
+    if (q.status) b.append(el('span', 'badge ' + q.status, q.status), document.createTextNode(' '));
+    b.append(document.createTextNode(q.text));
+    b.onclick = () => { chosen = q.id; renderQuestions(); $('answer').focus(); };
+    box.append(b);
+  }
+}
+
+function evidenceBlock(ev) {
+  const wrap = el('div');
+  for (const e of ev) wrap.append(el('div', 'ev', `${e.id} · ${e.section}: ${e.text}`));
+  return wrap;
+}
+
+$('check').onclick = async () => {
+  if (!session) return;
+  $('check').disabled = true; $('out').replaceChildren();
+  try {
+    const d = await post(`/api/session/${session}/check`, { answer: $('answer').value });
+    const out = $('out');
+    out.append(el('div', 'score', d.quality.score + ' / 100'));
+    out.append(el('div', 'mute', `${d.quality.words} words · ${Math.round(d.quality.grounded_ratio * 100)}% of statements backed by your CV`));
+    for (const t of d.quality.tips) out.append(el('div', 'mute', '• ' + t));
+    for (const c of d.claims) {
+      const card = el('div', 'claim ' + c.verdict);
+      card.append(el('span', 'badge ' + c.verdict, c.verdict), document.createTextNode(' ' + c.claim));
+      card.append(el('div', 'mute', c.reason), evidenceBlock(c.evidence));
+      out.append(card);
+    }
+    if (!d.claims.length) out.append(el('div', 'mute', 'Write at least one full sentence (4+ words) to check.'));
+  } catch (err) { $('out').append(el('div', 'err', err.message)); }
+  $('check').disabled = false;
+};
+
+$('draft').onclick = async () => {
+  if (!session || chosen === null) { $('out').replaceChildren(el('div', 'err', 'Pick a question first.')); return; }
+  $('draft').disabled = true; $('out').replaceChildren();
+  try {
+    const d = await post(`/api/session/${session}/draft`, { question_id: chosen });
+    const out = $('out');
+    out.append(el('div', 'mute', d.note), el('pre', '', d.text));
+    if (d.removed.length) { out.append(el('div', 'mute', 'Removed because your CV does not back them:')); for (const r of d.removed) out.append(el('div', 'ev', r)); }
+  } catch (err) { $('out').append(el('div', 'err', err.message)); }
+  $('draft').disabled = false;
+};
+</script>
+</body>
+</html>

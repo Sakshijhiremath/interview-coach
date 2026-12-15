@@ -1,0 +1,32 @@
+Asha Rao
+asha.rao@example.com | +91 90000 00000 | linkedin.com/in/example-asha
+
+SUMMARY
+Backend developer with 1 year of experience building Python APIs and small AI tools.
+
+SKILLS
+Backend: Python, FastAPI, Django, REST APIs, SQL
+AI: RAG, embeddings, Qdrant, prompt engineering
+Tools: Git, Docker, GitHub Actions, Linux
+
+EXPERIENCE
+Software Developer Intern | Brightline Labs | Jun 2025 - Present
+• Built a Django REST API for invoice generation that serves 4 internal teams.
+• Reduced PDF report generation time from 40 seconds to 12 seconds by caching database queries.
+• Wrote 60 unit tests with pytest, raising coverage from 35% to 78%.
+• Added a background task queue using Celery so long reports no longer block the web server.
+• Containerised the service with Docker and set up a GitHub Actions pipeline that runs tests on every pull request.
+
+PROJECTS
+DocuAsk | Python, FastAPI, Qdrant
+• Built a RAG assistant that answers questions from PDF manuals and cites the page number.
+• Evaluated retrieval on 25 test questions and reached a Hit@3 of 84%.
+• Deployed on a free hosting tier with Docker.
+Expense Tracker | Django, PostgreSQL
+• Designed a PostgreSQL schema with 6 tables and added monthly summary reports.
+
+EDUCATION
+B.E. in Computer Science, Example Institute of Technology, 2021 - 2025, CGPA 8.1
+
+CERTIFICATIONS
+Python for Data Science, Example Academy

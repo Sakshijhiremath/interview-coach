@@ -1,0 +1,7 @@
+.deps/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+my_cv*
+private/
