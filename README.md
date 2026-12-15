@@ -14,7 +14,7 @@ Everything runs on a laptop: no database, no GPU, no paid service.
 
 ## Screenshots
 
-These show the author's own CV (Gemini + tf-idf embeddings), run against a public Akamai job posting.
+Screenshot 1 uses the made-up sample CV. Screenshots 2 to 4 are the author's own CV (Gemini + tf-idf embeddings) run against a public Akamai job posting.
 
 **1. Paste a CV and a job description, or upload a PDF**
 
